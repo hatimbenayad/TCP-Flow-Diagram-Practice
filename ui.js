@@ -13,6 +13,7 @@ const TcpUI = (() => {
     reset: document.getElementById("resetAnswersBtn"),
     check: document.getElementById("checkBtn"),
     reveal: document.getElementById("revealBtn"),
+    showAnswers: document.getElementById("showAnswersBtn"),
     editor: document.getElementById("segmentEditor"),
     editSeq: document.getElementById("editSeq"),
     editAck: document.getElementById("editAck"),
@@ -239,6 +240,15 @@ const TcpUI = (() => {
     render();
   };
 
+  const showAllAnswers = () => {
+    state.exercise.segments.forEach((segment) => {
+      if (segment.given || segment.lost) return;
+      segment.user = { ...segment.expected };
+      segment.status = "correct";
+    });
+    render();
+  };
+
   const updateScore = () => {
     const targets = state.exercise.segments.filter((seg) => !seg.given && !seg.lost);
     const correct = targets.filter((seg) => seg.status === "correct").length;
@@ -272,6 +282,7 @@ const TcpUI = (() => {
     el.reveal.addEventListener("click", revealSelected);
     el.checkAll.addEventListener("click", checkAll);
     el.reset.addEventListener("click", resetAnswers);
+    el.showAnswers.addEventListener("click", showAllAnswers);
     el.newExercise.addEventListener("click", () => {
       const config = ExerciseLibrary.makeRandom(el.type.value, el.difficulty.value);
       loadExercise(config);
