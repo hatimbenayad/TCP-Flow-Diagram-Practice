@@ -14,6 +14,7 @@
     </div>
     <div class="header-actions">
       <button id="newExerciseBtn" class="primary">New Exercise</button>
+      <a class="link-button" href="#congestion-solver">Congestion Solver</a>
       <button id="toggleTheoryBtn">Theory Reference</button>
     </div>
   </header>
@@ -122,6 +123,85 @@
     </section>
   </main>
 
+  <section id="congestion-solver" class="congestion-module">
+    <div class="module-header">
+      <div>
+        <h2>TCP Congestion Control Exercise Solver</h2>
+        <p class="subtitle">Practice Slow Start, Congestion Avoidance, Fast Retransmit, and ssthresh updates.</p>
+      </div>
+      <div class="module-actions">
+        <label class="toggle">
+          <input id="learningModeToggle" type="checkbox" />
+          Learning Mode
+        </label>
+        <button id="generateExerciseBtn" class="primary">Generate Exercise</button>
+        <button id="solveExerciseBtn">Solve</button>
+        <button id="showSolutionBtn">Show Solution</button>
+      </div>
+    </div>
+
+    <div class="module-grid">
+      <section class="module-panel">
+        <h3>Exercise Input</h3>
+        <div class="mode-select">
+          <label><input type="radio" name="ccMode" value="manual" checked /> Manual Input</label>
+          <label><input type="radio" name="ccMode" value="auto" /> Auto-Generate</label>
+        </div>
+        <div class="input-grid">
+          <label>
+            MSS (bytes)
+            <input id="ccMss" type="number" min="100" step="50" value="100" />
+          </label>
+          <label>
+            Initial cwnd (MSS)
+            <input id="ccCwnd" type="number" min="1" step="1" value="1" />
+          </label>
+          <label>
+            Initial ssthresh (MSS)
+            <input id="ccSsthresh" type="number" min="2" step="1" value="8" />
+          </label>
+        </div>
+        <label class="textarea-label">
+          Round | Segments Sent
+          <textarea id="ccRounds" rows="8" placeholder="1 | 1
+2 | 2 3
+3 | 4 5 6"></textarea>
+        </label>
+        <label class="textarea-label">
+          Loss Events
+          <textarea id="ccEvents" rows="4" placeholder="Timeout after round 4
+3 duplicate ACKs in round 7"></textarea>
+        </label>
+      </section>
+
+      <section class="module-panel">
+        <h3>Timeline Diagram</h3>
+        <div id="ccTimeline" class="cc-timeline"></div>
+        <div class="legend">
+          <span class="legend-item slow">Slow Start</span>
+          <span class="legend-item avoid">Congestion Avoidance</span>
+          <span class="legend-item normal">Normal</span>
+          <span class="legend-item rtx">Retransmission</span>
+        </div>
+      </section>
+
+      <section class="module-panel">
+        <h3>cwnd vs RTT</h3>
+        <canvas id="ccChart" height="220"></canvas>
+      </section>
+
+      <section class="module-panel">
+        <h3>Step-by-Step Explanation</h3>
+        <div id="ccExplanation" class="explanation"></div>
+      </section>
+
+      <section class="module-panel">
+        <h3>Exam-Style Questions</h3>
+        <div id="ccQuestions" class="questions"></div>
+      </section>
+    </div>
+  </section>
+
   <aside id="theoryPanel" class="theory-panel hidden">
     <div class="theory-header">
       <h2>TCP Quick Reference</h2>
@@ -166,5 +246,7 @@
   <script src="exercises.js"></script>
   <script src="engine.js"></script>
   <script src="ui.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="congestion.js"></script>
 </body>
 </html>
