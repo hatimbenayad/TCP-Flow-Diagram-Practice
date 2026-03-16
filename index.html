@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TCP Flow Diagram Practice</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-group">
+      <h1>TCP Flow Diagram Practice</h1>
+      <p class="subtitle">Fill in the segment boxes and validate your TCP reasoning.</p>
+    </div>
+    <div class="header-actions">
+      <button id="newExerciseBtn" class="primary">New Exercise</button>
+      <button id="toggleTheoryBtn">Theory Reference</button>
+    </div>
+  </header>
+
+  <main class="app-grid">
+    <section class="controls">
+      <h2>Exercise Setup</h2>
+      <div class="control-grid">
+        <label>
+          Exercise Type
+          <select id="exerciseType">
+            <option value="basic">1. Handshake + Data</option>
+            <option value="flow">2. Flow Control</option>
+            <option value="loss">3. Lost Segment + RTX</option>
+            <option value="congestion">4. Congestion Control</option>
+            <option value="simul">5. Simultaneous Data</option>
+            <option value="teardown">6. Teardown</option>
+            <option value="combined">7. Combined</option>
+          </select>
+        </label>
+        <label>
+          Difficulty
+          <select id="difficulty">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <label>
+          Segment Size (B)
+          <input id="segmentSize" type="number" min="50" step="50" value="100" />
+        </label>
+        <label>
+          Bytes A Sends (B)
+          <input id="bytesA" type="number" min="0" step="100" value="300" />
+        </label>
+        <label>
+          Bytes B Sends (B)
+          <input id="bytesB" type="number" min="0" step="100" value="200" />
+        </label>
+        <label>
+          Init Window A (B)
+          <input id="winA" type="number" min="100" step="100" value="300" />
+        </label>
+        <label>
+          Init Window B (B)
+          <input id="winB" type="number" min="100" step="100" value="300" />
+        </label>
+        <label>
+          RTX Timeout (ticks)
+          <input id="rtx" type="number" min="2" step="1" value="4" />
+        </label>
+        <label>
+          Lost Segment Tick
+          <input id="lossTick" type="number" min="1" step="1" value="5" />
+        </label>
+        <label class="checkbox">
+          <input id="randomLoss" type="checkbox" checked />
+          Randomize loss
+        </label>
+        <label class="checkbox">
+          <input id="enableCwnd" type="checkbox" />
+          Congestion control
+        </label>
+        <label>
+          Initial cwnd (segments)
+          <input id="cwnd" type="number" min="1" step="1" value="1" />
+        </label>
+        <label>
+          Who sends first
+          <select id="firstSender">
+            <option value="A">Host A</option>
+            <option value="B">Host B</option>
+            <option value="simul">Simultaneous</option>
+          </select>
+        </label>
+      </div>
+      <div class="control-actions">
+        <button id="startExerciseBtn" class="primary">Start Exercise</button>
+        <button id="checkAllBtn">Check All</button>
+        <button id="resetAnswersBtn">Reset Answers</button>
+      </div>
+    </section>
+
+    <section class="summary">
+      <h2>Exercise Summary</h2>
+      <div id="summaryPanel" class="summary-card">Select settings and start a new exercise.</div>
+      <div class="score-panel">
+        <span>Score:</span>
+        <strong id="scoreValue">0/0</strong>
+      </div>
+    </section>
+
+    <section class="diagram">
+      <div class="diagram-header">
+        <div class="host-label">Host A</div>
+        <div class="timeline-label">Ticks</div>
+        <div class="host-label">Host B</div>
+      </div>
+      <div id="diagramCanvas" class="diagram-canvas"></div>
+      <div class="diagram-actions">
+        <button id="revealBtn">Reveal Selected</button>
+        <button id="checkBtn">Check Selected</button>
+      </div>
+    </section>
+  </main>
+
+  <aside id="theoryPanel" class="theory-panel hidden">
+    <div class="theory-header">
+      <h2>TCP Quick Reference</h2>
+      <button id="closeTheoryBtn">Close</button>
+    </div>
+    <div class="theory-content">
+      <h3>Sequence Numbers</h3>
+      <p>Sequence numbers count bytes. SYN and FIN each consume 1 sequence number.</p>
+      <h3>Acknowledgments</h3>
+      <p>Ack is the next expected sequence number: last_received_seq + data_bytes (+1 if SYN/FIN).</p>
+      <h3>RTX Timer</h3>
+      <p>RTX timer starts when a segment is sent. It fires after timeout ticks and retransmits the oldest unacked segment.</p>
+      <h3>Window Updates</h3>
+      <p>Receiver advertises remaining buffer in the window field. If a window update is lost, sender keeps the last known value.</p>
+      <h3>Congestion Control</h3>
+      <p>Slow start doubles cwnd each RTT until ssthresh, then linear growth. Triple duplicate ACK halves cwnd. Timeout resets cwnd to 1.</p>
+    </div>
+  </aside>
+
+  <dialog id="segmentEditor" class="segment-editor">
+    <form method="dialog">
+      <h3>Edit Segment</h3>
+      <div class="editor-grid">
+        <label>Seq<input id="editSeq" type="number" /></label>
+        <label>Ack<input id="editAck" type="number" /></label>
+        <label>Window (B)<input id="editWin" type="number" /></label>
+        <label>Data (B)<input id="editData" type="number" /></label>
+      </div>
+      <div class="flags">
+        <label><input id="flagSyn" type="checkbox" /> SYN</label>
+        <label><input id="flagAck" type="checkbox" /> ACK</label>
+        <label><input id="flagFin" type="checkbox" /> FIN</label>
+        <label><input id="flagRst" type="checkbox" /> RST</label>
+      </div>
+      <div class="editor-actions">
+        <button value="cancel">Cancel</button>
+        <button id="saveSegmentBtn" value="default" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="exercises.js"></script>
+  <script src="engine.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
